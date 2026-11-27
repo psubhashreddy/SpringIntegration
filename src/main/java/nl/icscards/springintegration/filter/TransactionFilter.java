@@ -4,8 +4,9 @@
 package nl.icscards.springintegration.filter;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 
-import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -32,13 +33,13 @@ public class TransactionFilter {
 			String filePath = file.getParent();
 			
 			File successDir = new File(filePath+AppConstants.PATH_DELIMITER+AppConstants.SUCCESS+AppConstants.PATH_DELIMITER+fileName);
- 
-			FileUtils.copyFile(file, successDir, true);
+			Files.createDirectories(successDir.getParentFile().toPath());
+			Files.copy(file.toPath(), successDir.toPath(), StandardCopyOption.REPLACE_EXISTING);
 			LOG.info("Processing is done and copied "+fileName+" to the path "+successDir);
 
-			FileUtils.forceDeleteOnExit(file);
+			Files.deleteIfExists(file.toPath());
 		}catch(Exception e){
-			e.printStackTrace();
+			LOG.error("Unable to move successfully processed file {}", file, e);
 		}
 	}
 	
@@ -54,11 +55,12 @@ public class TransactionFilter {
 			
 			File failedDir = new File(filePath+AppConstants.PATH_DELIMITER+AppConstants.FAILED+AppConstants.PATH_DELIMITER+fileName);
 			
-			FileUtils.copyFile(file, failedDir, true);
+			Files.createDirectories(failedDir.getParentFile().toPath());
+			Files.copy(file.toPath(), failedDir.toPath(), StandardCopyOption.REPLACE_EXISTING);
 			LOG.info("Processing is failed and copied "+fileName+" to the path "+failedDir);
-			FileUtils.forceDeleteOnExit(file);
+			Files.deleteIfExists(file.toPath());
 		}catch(Exception e){
-			e.printStackTrace();
+			LOG.error("Unable to move failed file {}", file, e);
 		}
 	}
 }

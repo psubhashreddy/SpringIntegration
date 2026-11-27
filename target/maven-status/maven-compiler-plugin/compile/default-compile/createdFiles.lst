@@ -1,0 +1,13 @@
+nl\icscards\springintegration\transformer\CustomTransformer.class
+nl\icscards\springintegration\filter\InputFileFilter.class
+nl\icscards\xmldsigning\signer\SignerUtil.class
+nl\icscards\xmldsigning\args\KeyFileFormat.class
+nl\icscards\springintegration\generator\FileNameGenerator.class
+nl\icscards\xmldsigning\key\KeyUtil.class
+nl\icscards\springintegration\enricher\InputHeaderEnricher.class
+nl\icscards\xmldsigning\utility\Utils.class
+nl\icscards\springintegration\activator\InputFileService.class
+nl\icscards\springintegration\filter\TransactionFilter.class
+nl\icscards\xmldsigning\hash\HashUtil.class
+nl\icscards\springintegration\XMLDigitalSigner.class
+nl\icscards\xmldsigning\constants\AppConstants.class

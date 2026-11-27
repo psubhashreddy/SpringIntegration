@@ -27,8 +27,7 @@ public class Utils {
 	{
 		if (outputFile.isDirectory())
 		{
-			LOG.info("ERROR: Specified " + description + " file is not a file (" + outputFile.getAbsolutePath() + ")");
-			System.exit(1);
+			throw new IllegalArgumentException("Specified " + description + " path is a directory: " + outputFile.getAbsolutePath());
 		}
 	}
 
@@ -42,14 +41,12 @@ public class Utils {
 	{
 		if (!file.exists())
 		{
-			LOG.info("ERROR: " + description + " file not found (" + file.getAbsolutePath() + ")");
-			System.exit(1);
+			throw new IllegalArgumentException(description + " file not found: " + file.getAbsolutePath());
 		}
 
 		if (checkReadable && !file.canRead())
 		{
-			LOG.info("ERROR: " + description + " file not readable (" + file.getAbsolutePath() + ")");
-			System.exit(1);
+			throw new IllegalArgumentException(description + " file not readable: " + file.getAbsolutePath());
 		}
 	}
 	

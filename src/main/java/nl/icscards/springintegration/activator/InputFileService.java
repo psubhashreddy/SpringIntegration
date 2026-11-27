@@ -6,10 +6,9 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.nio.file.Files;
+import java.util.Base64;
 
-import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -96,13 +95,13 @@ public class InputFileService {
 		validateInput();
 
 		// INPUT File -> BASE64
-		String base64 = Base64.encodeBase64String(HashUtil.sha256(getInputFilePath()));
+		String base64 = Base64.getEncoder().encodeToString(HashUtil.sha256(getInputFilePath()));
 		//LOG.info("Base64 inputFile: " + base64);
 
 		// READ PRIVATE / PUBLIC KEY
 		PrivateKey readPrivateKey = null;
 		PublicKey readPublicKey = null;
-		if (KeyFileFormat.PEM.toString() == getKeyFileFormat())
+		if (KeyFileFormat.PEM.name().equals(getKeyFileFormat()))
 		{
 			readPrivateKey = KeyUtil.readPrivateKeyPEM(getPvtKeyFilePath());
 			readPublicKey = KeyUtil.readPublicKeyPEM(getPubKeyFilePath());
@@ -114,16 +113,13 @@ public class InputFileService {
 		}
 
 		// OUTPUT File
-		OutputStream outputStream = new FileOutputStream(getOutputFilePath());
+		try (OutputStream outputStream = new FileOutputStream(getOutputFilePath())) {
+			// SIGN
+			SignerUtil.sign(readPrivateKey, readPublicKey, base64, outputStream);
 
-		// SIGN
-		SignerUtil.sign(readPrivateKey, readPublicKey, base64, outputStream);
-
-		//LOG.info("About to append Base64 encoded input to output file...");
-
-		String base64Input = Base64.encodeBase64String(FileUtils.readFileToByteArray(getInputFilePath()));
-		IOUtils.write(base64Input, outputStream, StandardCharsets.UTF_8);
-		IOUtils.closeQuietly(outputStream);
+			String base64Input = Base64.getEncoder().encodeToString(Files.readAllBytes(getInputFilePath().toPath()));
+			outputStream.write(base64Input.getBytes(StandardCharsets.UTF_8));
+		}
 		
 	}
 	

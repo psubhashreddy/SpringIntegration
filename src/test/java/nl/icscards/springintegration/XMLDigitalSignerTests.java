@@ -1,12 +1,14 @@
 package nl.icscards.springintegration;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
 
-@RunWith(SpringRunner.class)
-@SpringBootTest
+@SpringBootTest(properties = {
+		"spring.icscards.origin.directory=${java.io.tmpdir}",
+		"spring.icscards.destination.directory=${java.io.tmpdir}",
+		"spring.icscards.pvtkey.directory=${java.io.tmpdir}/private.der",
+		"spring.icscards.pubkey.directory=${java.io.tmpdir}/public.der"
+})
 public class XMLDigitalSignerTests {
 
 	@Test
